@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CBT Teacher Dashboard - Pro Edition</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==================== LOGIN / REGISTER ==================== -->
+  <div id="auth-section">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-md-5 col-sm-10">
+          <div class="card card-custom shadow-lg">
+            <h4 class="text-center mb-4 fw-bold text-dark" id="auth-title">Log In Guru</h4>
+            <form id="form-auth">
+              <div id="nama-container" class="mb-3 hidden">
+                <label class="form-label">Nama Lengkap</label>
+                <!-- Input Nama Lengkap juga sudah dilonggarkan -->
+                <input type="text" id="nama" class="form-control">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Username</label>
+                <!-- PERBAIKAN: Aturan pattern dihapus agar bebas ketik spasi -->
+                <input type="text" id="username" class="form-control" required>
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Password</label>
+                <input type="password" id="password" class="form-control" required>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 py-2" id="btn-auth">Masuk Dashboard</button>
+            </form>
+            <div class="text-center mt-4">
+              <span id="auth-switch-text" class="text-muted">Belum punya akun?</span> 
+              <a href="#" id="auth-switch-link" class="text-decoration-none fw-bold" style="color: var(--primary-color);">Daftar</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD UTAMA ==================== -->
+  <div id="app-section" class="hidden">
+    
+    <!-- SIDEBAR KIRI -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <button class="btn btn-sm btn-outline-light d-md-none float-end" id="btn-close-sidebar"><i class="fas fa-times"></i></button>
+            <h2><i class="fas fa-graduation-cap"></i> CBT PRO</h2>
+            <p>Dashboard Guru</p>
+            <div class="mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.1);">
+                <small style="color: #94a3b8; display: block; font-size: 0.75rem;">Login sebagai:</small>
+                <b id="user-display" class="text-white text-truncate d-block px-2" style="font-size: 0.95rem;">-</b>
+            </div>
+        </div>
+        <ul class="nav-menu">
+            <li class="nav-item active" data-target="dashboard-view"><i class="fas fa-home"></i> Dashboard</li>
+            <li class="nav-item" data-target="buat-ujian-view"><i class="fas fa-plus-circle"></i> Buat Ujian</li>
+            <li class="nav-item" data-target="kelola-soal-view"><i class="fas fa-file-alt"></i> Kelola Soal</li>
+            <li class="nav-item" data-target="data-murid-view"><i class="fas fa-users"></i> Data Murid</li>
+            <li class="nav-item" data-target="rekap-nilai-view"><i class="fas fa-chart-bar"></i> Rekap Nilai</li>
+        </ul>
+        <div class="mt-auto p-3">
+            <button class="btn btn-danger w-100 fw-bold" id="btn-logout" style="background-color: transparent; border: 1px solid #e74c3c; color: #e74c3c;"><i class="fas fa-sign-out-alt"></i> Log Out</button>
+        </div>
+    </aside>
+
+    <!-- KONTEN KANAN -->
+    <main class="main-content">
+      
+      <!-- HEADER MOBILE -->
+      <div class="d-md-none mb-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold text-dark"><i class="fas fa-graduation-cap"></i> CBT PRO</h5>
+        <button class="btn btn-primary btn-sm" id="btn-toggle-sidebar"><i class="fas fa-bars"></i> Menu</button>
+      </div>
+
+      <!-- 1. DASHBOARD VIEW -->
+      <div id="dashboard-view" class="view-section active">
+        <div class="header-section">
+            <h2>Dashboard Ujian Aktif</h2>
+            <button class="btn btn-primary btn-goto" data-target="buat-ujian-view"><i class="fas fa-plus"></i> Ujian Baru</button>
+        </div>
+        <div class="alert alert-info border-0 shadow-sm mb-4" style="background-color: #e0f2fe; color: #0369a1;">
+            Halo, <b id="welcome-name"></b>! Pilih opsi <b>Copy Data</b> untuk menduplikasi ujian, atau <b>Hapus</b> untuk merapikan server.
+        </div>
+        <div class="row" id="dashboard-stats"></div>
+      </div>
+
+      <!-- 2. BUAT UJIAN VIEW -->
+      <div id="buat-ujian-view" class="view-section hidden">
+        <div class="header-section">
+            <h2>Pengaturan Ujian Baru</h2>
+        </div>
+        <div class="card card-custom">
+          <form id="form-buat-ujian">
+            <div class="row g-4">
+              <div class="col-md-12"><label class="form-label">ID Ujian (Tanpa Spasi)</label><input type="text" id="uj-id" class="form-control" pattern="[a-zA-Z0-9\-_]+" required></div>
+              <div class="col-md-4"><label class="form-label">Mata Pelajaran</label><input type="text" id="uj-mapel" class="form-control" required></div>
+              <div class="col-md-3"><label class="form-label">Jurusan</label><input type="text" id="uj-jurusan" class="form-control" required></div>
+              <div class="col-md-3"><label class="form-label">Tingkat Kelas</label><input type="text" id="uj-kelas" class="form-control" required></div>
+              <div class="col-md-2"><label class="form-label">Semester</label><select id="uj-semester" class="form-select" required><option value="GANJIL">GANJIL</option><option value="GENAP">GENAP</option></select></div>
+              <div class="col-md-2"><label class="form-label">Durasi (Menit)</label><input type="number" id="uj-durasi" class="form-control" required min="1"></div>
+              <div class="col-md-2"><label class="form-label">Nilai KKM</label><input type="number" id="uj-kkm" class="form-control" required min="0" max="100"></div>
+              <div class="col-md-4"><label class="form-label">Tanggal Ujian</label><input type="date" id="uj-tanggal" class="form-control" required></div>
+              <div class="col-md-4"><label class="form-label">Waktu Mulai (WIB)</label><input type="time" id="uj-waktu" class="form-control" required></div>
+              <div class="col-md-6"><label class="form-label text-primary">Token Massal</label><input type="text" id="uj-token-massal" class="form-control border-primary" required pattern="[a-zA-Z0-9]+"></div>
+              <div class="col-md-6"><label class="form-label text-danger">Token Spesial</label><input type="text" id="uj-token-spesial" class="form-control border-danger" required pattern="[a-zA-Z0-9]+"></div>
+            </div>
+            <button type="submit" class="btn btn-primary mt-4 px-5 py-2 w-100" id="btn-submit-ujian"><i class="fas fa-save"></i> Simpan Pengaturan</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. DATA MURID VIEW -->
+      <div id="data-murid-view" class="view-section hidden">
+        <div class="header-section">
+            <h2>Data Peserta Ujian</h2>
+        </div>
+        <div class="row">
+          <div class="col-lg-4 mb-3">
+            <div class="card card-custom h-100">
+              <h5 class="fw-bold mb-3 pb-2 border-bottom">Tambah Siswa</h5>
+              <form id="form-murid">
+                <div class="mb-3"><label class="form-label">NISN / No Ujian</label><input type="text" id="murid-no" class="form-control" required pattern="[a-zA-Z0-9]+"></div>
+                <div class="mb-3"><label class="form-label">Nama Siswa</label><input type="text" id="murid-nama" class="form-control" required></div>
+                <div class="mb-3"><label class="form-label">Jurusan</label><input type="text" id="murid-jurusan" class="form-control" required></div>
+                <div class="mb-4"><label class="form-label">Kelas</label><input type="text" id="murid-kelas" class="form-control" required></div>
+                <button type="submit" class="btn btn-primary w-100 py-2" id="btn-simpan-murid"><i class="fas fa-user-plus"></i> Simpan</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-8">
+            <div class="card card-custom h-100">
+              <div class="d-flex flex-column flex-md-row justify-content-between mb-4 gap-2">
+                  <h5 class="fw-bold mb-0">Daftar Siswa</h5>
+                  <input type="text" id="search-murid" class="form-control" style="max-width: 300px;" placeholder="🔍 Cari siswa...">
+              </div>
+              <div class="table-responsive">
+                  <table class="table table-hover">
+                      <thead><tr><th>NISN</th><th>Nama Lengkap</th><th>Jurusan</th><th>Kelas</th><th>Aksi</th></tr></thead>
+                      <tbody id="table-murid-body"></tbody>
+                  </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. KELOLA SOAL VIEW -->
+      <div id="kelola-soal-view" class="view-section hidden">
+        <div class="header-section">
+            <h2>Kelola Bank Soal</h2>
+        </div>
+        
+        <div class="card card-custom" id="form-soal-container">
+          <form id="form-soal">
+            <div class="row g-3 mb-4 align-items-end">
+              <div class="col-md-5 col-8"><label class="form-label text-primary">Target ID Ujian</label><select id="soal-id-ujian" class="form-select border-primary" required></select></div>
+              <div class="col-md-2 col-4"><label class="form-label">No. Soal</label><input type="number" id="soal-nomor" class="form-control" required min="1"></div>
+            </div>
+            
+            <div class="row g-4">
+              <div class="col-md-12"><label class="form-label">Pertanyaan Soal</label><textarea id="soal-pertanyaan" class="form-control" rows="3" required></textarea></div>
+              <div class="col-md-12"><label class="form-label">Gambar Pendukung <span class="text-muted fw-normal">(Opsional)</span></label><input type="file" id="soal-gambar" class="form-control" accept="image/*"><div id="preview-gambar-lama" class="mt-3 hidden"><span class="badge bg-secondary mb-2">Preview Gambar Lama:</span><br><img id="img-preview" src="" style="max-height: 100px; border-radius: 6px;"></div></div>
+              <div class="col-md-6"><input type="text" id="opsi-a" class="form-control" placeholder="Teks Opsi A" required></div>
+              <div class="col-md-6"><input type="text" id="opsi-b" class="form-control" placeholder="Teks Opsi B" required></div>
+              <div class="col-md-6"><input type="text" id="opsi-c" class="form-control" placeholder="Teks Opsi C" required></div>
+              <div class="col-md-6"><input type="text" id="opsi-d" class="form-control" placeholder="Teks Opsi D" required></div>
+              <div class="col-md-6"><input type="text" id="opsi-e" class="form-control" placeholder="Teks Opsi E" required></div>
+              <div class="col-md-6"><select id="jawaban-benar" class="form-select text-success fw-bold border-success" required><option value="">-- Set Kunci Jawaban --</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option></select></div>
+            </div>
+            
+            <div class="mt-4 pt-2 d-flex flex-wrap gap-2">
+              <button type="submit" class="btn btn-primary px-4 py-2" id="btn-submit-soal"><i class="fas fa-plus"></i> Tambah ke Draft</button>
+              <button type="button" class="btn btn-outline-danger px-4 py-2 hidden" id="btn-batal-edit">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card card-custom">
+          <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+            <h5 class="mb-0 fw-bold">Draf Soal <span class="badge bg-warning text-dark" id="draft-count">0</span></h5>
+            <div class="d-flex gap-2 flex-wrap">
+              <button class="btn btn-sm btn-outline-dark" id="btn-tarik-soal"><i class="fas fa-cloud-download-alt"></i> Tarik Soal</button>
+              <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalImportWord"><i class="fas fa-file-word"></i> Import</button>
+              <button class="btn btn-sm btn-outline-dark" id="btn-export-word"><i class="fas fa-file-export"></i> Export</button>
+              <button class="btn btn-sm btn-outline-danger" id="btn-kosongkan-draft"><i class="fas fa-trash"></i></button>
+              <button class="btn btn-sm btn-success px-3 shadow-sm" id="btn-upload-soal"><i class="fas fa-sync-alt"></i> SYNC SERVER</button>
+            </div>
+          </div>
+          
+          <div class="table-responsive">
+            <table class="table table-hover table-sm">
+              <thead>
+                <tr>
+                  <th width="3%"><input type="checkbox" id="chk-all" class="form-check-input"></th>
+                  <th width="4%">No</th><th width="20%">Pertanyaan</th><th width="6%">Img</th>
+                  <th>A</th><th>B</th><th>C</th><th>D</th><th>E</th>
+                  <th width="5%">Kunci</th><th width="12%">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-draft-body">
+                <tr><td colspan="11" class="text-center text-muted py-5">Belum ada draft soal.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. REKAP NILAI VIEW -->
+      <div id="rekap-nilai-view" class="view-section hidden">
+        <div class="header-section">
+            <h2>Rekap Nilai Siswa</h2>
+            <button class="btn btn-success btn-sm"><i class="fas fa-file-excel"></i> Export</button>
+        </div>
+        <div class="card card-custom">
+          <div class="d-flex justify-content-end mb-4">
+             <input type="text" id="search-rekap" class="form-control" style="max-width: 300px;" placeholder="🔍 Cari data...">
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr><th>Waktu Submit</th><th>ID Ujian</th><th>NISN</th><th>Nama</th><th>Skor Akhir</th><th>Status</th></tr>
+              </thead>
+              <tbody id="table-rekap-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL IMPORT WORD -->
+  <div class="modal fade" id="modalImportWord" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content" style="border-radius: 12px; border:none;">
+        <div class="modal-header border-bottom-0 pb-0 mt-3 px-4">
+          <h5 class="modal-title fw-bold text-primary">Import Soal (.docx)</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body px-4 py-3">
+          <div class="bg-dark text-light p-3 rounded-3 mb-4 shadow-sm" style="font-family: monospace; font-size: 0.9rem; line-height: 1.6;">
+            1. Ketik pertanyaan disini...<br>[Sisipkan Gambar Jika Ada]<br>A. Opsi A<br>B. Opsi B<br>C. Opsi C<br>D. Opsi D<br>E. Opsi E<br><span class="text-warning">Kunci: B</span>
+          </div>
+          <input class="form-control form-control-lg" type="file" id="fileWordImport" accept=".docx">
+        </div>
+        <div class="modal-footer border-top-0 px-4 pb-4 pt-0">
+          <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Batal</button>
+          <button type="button" class="btn btn-primary px-5" id="btn-proses-import">Proses File Word</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
